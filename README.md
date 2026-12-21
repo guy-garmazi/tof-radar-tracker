@@ -2,6 +2,10 @@
 
 A small "radar" built on an **Arduino UNO R4 WiFi**: a laser Time-of-Flight distance sensor on a servo sweeps the room, and a Python pipeline on the PC **detects**, **tracks** (Kalman filter) and **classifies** (Random Forest) moving targets.
 
+
+▶️ **[Watch the full project overview video (76 s)](media/ToF_Radar_Tracker_overview.mp4)**
+
+
 ![Radar demo (simulation)](media/radar_demo.gif)
 
 > Status: hardware on order. The demo above and the Kalman results below come from a simulation; real measurements will replace them.
