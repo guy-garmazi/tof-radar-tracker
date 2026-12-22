@@ -39,12 +39,14 @@ Result on the simulated track: position RMSE drops from about 60 mm (raw centroi
 - Arduino UNO R4 WiFi (Arduino Starter Kit R4)
 - Modulino Distance – VL53L4CD ToF sensor, Qwiic/I²C (Arduino Plug and Make Kit)
 - Micro servo, jumper wires, breadboard
+- Schematic: [docs/schematic.pdf](docs/schematic.pdf), drawn in KiCad
 
 ## Repository layout
 
 ```
 sim/      Python simulation (Kalman tracking)
 media/    demo video and GIF
+docs/     KiCad schematic (PDF)
 ```
 
 Planned: `firmware/` (Arduino sketch), `python/` (live radar plot, detection, tracking, classification), `data/` (recorded sessions).
