@@ -16,7 +16,7 @@ VL53L4CD ToF sensor ──► servo sweep 15–165° ──► UNO R4 WiFi ─�
                     scan ─► background subtraction ─► centroid ─► Kalman filter ─► Random Forest
 ```
 
-1. **Scan.** The servo sweeps 15–165°. Every 3° the Modulino Distance (VL53L4CD, 0–1.2 m) measures range (median of 3 readings). Each reading is a polar point (r, θ).
+1. **Scan.** The servo sweeps 15–165°. Every 3° the Modulino Distance (VL53L4CD, 0–1.2 m) takes one new range measurement after the servo settles. Each reading is a polar point (r, θ).
 2. **Detect.** An empty-room scan gives a background model per angle (median and standard deviation). A point is a target if |r − background| > max(3σ, 5 cm).
 3. **Track.** Each sweep gives the centroid of the target points. A constant-velocity Kalman filter with state [x, y, vx, vy] smooths it and estimates velocity.
 4. **Classify.** Features per track (width, distance, depth spread, speed) go into a Random Forest, evaluated on held-out recording sessions and compared with a one-rule baseline.

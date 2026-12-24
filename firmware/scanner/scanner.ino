@@ -7,34 +7,26 @@ const int SERVO_PIN = 6;
 const int A_MIN = 15;      // sweep range, degrees
 const int A_MAX = 165;
 const int STEP = 3;        // degrees per measurement
+const int SETTLE_MS = 45;  // one servo pulse period (20 ms) + the movement
+const int READ_MS = 25;    // a little more than one 20 ms measurement
 
 ModulinoDistance distance;
 Servo scanner;
 
+// One new measurement, or -1 if there is no valid target.
+// available() is also true for an old reading, so wait for a new one first.
 float readDistanceCm() {
-  unsigned long start = millis();
-  while (!distance.available()) {          // wait for a fresh reading
-    if (millis() - start > 100) return -1;  // no reading in time
-  }
+  delay(READ_MS);
+  if (!distance.available()) return -1;
   return distance.get() / 10.0;             // sensor reports mm
-}
-
-float readMedianCm() {
-  float a = readDistanceCm();
-  float b = readDistanceCm();
-  float c = readDistanceCm();
-  // sort three values, return the middle one
-  if (a > b) { float t = a; a = b; b = t; }
-  if (b > c) { float t = b; b = c; c = t; }
-  if (a > b) { float t = a; a = b; b = t; }
-  return b;
 }
 
 void sweep(int from, int to, int step) {
   for (int angle = from; angle != to + step; angle += step) {
     scanner.write(angle);
-    delay(30);                   // let the servo settle
-    float d = readMedianCm();
+    delay(SETTLE_MS);            // let the servo settle
+    distance.available();        // drop the reading taken while moving
+    float d = readDistanceCm();
     Serial.print(angle);
     Serial.print(",");
     Serial.println(d);
@@ -44,7 +36,10 @@ void sweep(int from, int to, int step) {
 void setup() {
   Serial.begin(115200);
   Modulino.begin();
-  distance.begin();
+  while (!distance.begin()) {
+    Serial.println("ERROR: distance sensor not found, check the Qwiic cable");
+    delay(1000);
+  }
   scanner.attach(SERVO_PIN);
 }
 

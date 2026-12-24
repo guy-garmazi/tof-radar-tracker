@@ -4,6 +4,7 @@ Usage: python3 record_targets.py <label> <session>   e.g.  python3 record_target
 import csv
 import os
 import sys
+import time
 import numpy as np
 from config import PORT
 from sweeps import read_sweeps
@@ -16,7 +17,7 @@ if PORT == "sim":
 
 angles, bg, bg_std = load_background()
 new_file = not os.path.exists("targets.csv")
-kf, count = None, 0
+kf, t_prev, count = None, None, 0
 with open("targets.csv", "a", newline="") as f:
     w = csv.writer(f)
     if new_file:
@@ -25,10 +26,14 @@ with open("targets.csv", "a", newline="") as f:
         pts = detect_points(s, angles, bg, bg_std)
         if pts is None:
             continue
+        t = time.time()
         c = np.mean(pts, axis=0)
         if kf is None:
             kf = KalmanTracker(dt=1.0)
             kf.x[:2] = c
+        else:
+            kf.set_dt(t - t_prev)           # real time since the last detection, so speed is in cm/s
+        t_prev = t
         kf.predict()
         kf.update(c)
         w.writerow(extract_features(pts, kf) + [LABEL, SESSION])
